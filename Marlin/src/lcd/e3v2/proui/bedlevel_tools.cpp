@@ -60,12 +60,15 @@
 #include "dwin_popup.h"
 #include "bedlevel_tools.h"
 
+#define DEBUG_OUT ENABLED(DEBUG_LEVELING_FEATURE)
+#include "../../../core/debug_out.h"
+
 BedLevelTools bedLevelTools;
 
-#if ENABLED(USE_GRID_MESHVIEWER)
+#if USE_GRID_MESHVIEWER
   bool BedLevelTools::viewer_print_value = false;
 #endif
-bool BedLevelTools::goto_mesh_value = false;
+bool    BedLevelTools::goto_mesh_value = false;
 uint8_t BedLevelTools::mesh_x = 0;
 uint8_t BedLevelTools::mesh_y = 0;
 uint8_t BedLevelTools::tilt_grid = 1;
@@ -96,17 +99,21 @@ bool drawing_mesh = false;
     GRID_LOOP(i, j) {
       float mx = bedlevel.get_mesh_x(i), my = bedlevel.get_mesh_y(j), mz = bedlevel.z_values[i][j];
 
-      if (DEBUGGING(LEVELING)) {
-        DEBUG_ECHOLN(F("before rotation = ["), p_float_t(mx, 7), C(','), p_float_t(my, 7), C(','), p_float_t(mz, 7), F("]   ---> "));
-        DEBUG_DELAY(20);
-      }
+      #if DEBUG_OUT
+        if (DEBUGGING(LEVELING)) {
+          DEBUG_ECHOLN(F("before rotation = ["), p_float_t(mx, 7), C(','), p_float_t(my, 7), C(','), p_float_t(mz, 7), F("]   ---> "));
+          DEBUG_DELAY(20);
+        }
+      #endif
 
       rotation.apply_rotation_xyz(mx, my, mz);
 
-      if (DEBUGGING(LEVELING)) {
-        DEBUG_ECHOLN(F("after rotation = ["), p_float_t(mx, 7), C(','), p_float_t(my, 7), C(','), p_float_t(mz, 7), F("]   ---> "));
-        DEBUG_DELAY(20);
-      }
+      #if DEBUG_OUT
+        if (DEBUGGING(LEVELING)) {
+          DEBUG_ECHOLN(F("after rotation = ["), p_float_t(mx, 7), C(','), p_float_t(my, 7), C(','), p_float_t(mz, 7), F("]   ---> "));
+          DEBUG_DELAY(20);
+        }
+      #endif
 
       bedlevel.z_values[i][j] = mz - lsf_results.D;
     }
@@ -128,7 +135,7 @@ void BedLevelTools::manualMove(const uint8_t mesh_x, const uint8_t mesh_y, bool 
   if (!zmove) {
     dwinShowPopup(ICON_BLTouch, F("Moving to Point"), F("Please wait until done."));
     hmiSaveProcessID(ID_NothingToDo);
-    gcode.process_subcommands_now(TS(F("G0 F300 Z"), p_float_t(Z_CLEARANCE_BETWEEN_PROBES, 3)));
+    gcode.process_subcommands_now(F("G0F600Z" STRINGIFY(Z_CLEARANCE_BETWEEN_PROBES)));
     gcode.process_subcommands_now(TS(F("G42 F4000 I"), mesh_x, F(" J"), mesh_y));
   }
   planner.synchronize();
@@ -153,7 +160,7 @@ void BedLevelTools::moveToZ() {
 }
 void BedLevelTools::probeXY() {
   gcode.process_subcommands_now(
-    MString<MAX_CMD_SIZE>(
+    TS(
       F("G28O\nG0Z"), uint16_t(Z_CLEARANCE_DEPLOY_PROBE),
       F("\nG30X"), p_float_t(bedlevel.get_mesh_x(mesh_x), 2),
       F("Y"), p_float_t(bedlevel.get_mesh_y(mesh_y), 2)
@@ -162,6 +169,7 @@ void BedLevelTools::probeXY() {
 }
 
 void BedLevelTools::meshReset() {
+  set_bed_leveling_enabled(false);
   ZERO(bedlevel.z_values);
   TERN_(AUTO_BED_LEVELING_BILINEAR, bedlevel.refresh_bed_level());
 }
@@ -169,13 +177,19 @@ void BedLevelTools::meshReset() {
 // Accessors
 float BedLevelTools::getMaxValue() {
   float max = -(__FLT_MAX__);
-  GRID_LOOP(x, y) { const float z = bedlevel.z_values[x][y]; if (!isnan(z)) NOLESS(max, z); }
+  GRID_LOOP(x, y) {
+    const float z = bedlevel.z_values[x][y];
+    if (!isnan(z)) NOLESS(max, z);
+  }
   return max;
 }
 
 float BedLevelTools::getMinValue() {
   float min = __FLT_MAX__;
-  GRID_LOOP(x, y) { const float z = bedlevel.z_values[x][y]; if (!isnan(z)) NOMORE(min, z); }
+  GRID_LOOP(x, y) {
+    const float z = bedlevel.z_values[x][y];
+    if (!isnan(z)) NOMORE(min, z);
+  }
   return min;
 }
 
@@ -189,7 +203,7 @@ bool BedLevelTools::meshValidate() {
   return true;
 }
 
-#if ENABLED(USE_GRID_MESHVIEWER)
+#if USE_GRID_MESHVIEWER
 
   constexpr uint8_t meshfont = TERN(TJC_DISPLAY, font8x16, font6x12);
 
@@ -218,8 +232,8 @@ bool BedLevelTools::meshValidate() {
       const auto end_y_px   = start_y_px + cell_height_px - 1 - gridline_width;
       const float z = bedlevel.z_values[x][y];
       const uint16_t color = isnan(z) ? COLOR_GREY : (   // Gray if undefined
-        (z < 0 ? uint16_t(round(0x1F * -z / rmax)) << 11 // Red for negative mesh point
-               : uint16_t(round(0x3F *  z / rmax)) << 5) // Green for positive mesh point
+        (z > 0 ? uint16_t(round(0x1F *  z / rmax)) << 11 // Red for positive mesh point
+               : uint16_t(round(0x3F * -z / rmax)) << 5) // Green for negative mesh point
                | _MIN(0x1F, (uint8_t(abs(z) * 0.4)))     // + Blue stepping for every mm
       );
 

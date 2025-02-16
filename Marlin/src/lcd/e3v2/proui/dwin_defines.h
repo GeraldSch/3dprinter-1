@@ -37,14 +37,6 @@
 //#define DACAI_DISPLAY       // Enable for DACAI display
 //#define TITLE_CENTERED      // Center Menu Title Text
 
-#if HAS_MESH
-  #define PROUI_MESH_EDIT     // Add a menu to edit mesh inset
-  #if ENABLED(PROUI_MESH_EDIT)
-    #define Z_OFFSET_MIN -3.0 // (mm)
-    #define Z_OFFSET_MAX  3.0 // (mm)
-  #endif
-#endif
-
 #if defined(__STM32F1__) || defined(STM32F1)
   #define DASH_REDRAW 1
 #endif
@@ -115,10 +107,8 @@
  */
 #if HAS_MESH
   #define PROUI_MESH_EDIT     // Add a menu to edit mesh inset + points
-  #if ENABLED(PROUI_MESH_EDIT)
-    #define Z_OFFSET_MIN  -3.0  // (mm)
-    #define Z_OFFSET_MAX   3.0  // (mm)
-  #endif
+  #define Z_OFFSET_MIN  -3.0  // (mm)
+  #define Z_OFFSET_MAX   3.0  // (mm)
 #endif
 #if HAS_BED_PROBE
   #define PROUI_ITEM_ZFRS     // Add a menu item to change Z_PROBE_FEEDRATE_SLOW - probe speed
@@ -146,6 +136,7 @@
 #define HAS_ESDIAG 1          // View End-stop/Runout switch continuity
 #define HAS_LOCKSCREEN 1      // Simple lockscreen
 #define HAS_SD_EXTENDER 1     // Enable to support SD card extender cables
+#define USE_GRID_MESHVIEWER 1 // Enable for two mesh graph types
 
 #if ENABLED(PROUI_MESH_EDIT)
   #ifndef   MESH_INSET

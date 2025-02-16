@@ -46,14 +46,14 @@
 
 class BedLevelTools {
 public:
-  #if ENABLED(USE_GRID_MESHVIEWER)
-    static bool viewer_asymmetric_range;
-    static bool viewer_print_value;
-  #endif
   static bool goto_mesh_value;
   static uint8_t mesh_x, mesh_y;
   static uint8_t tilt_grid;
-
+  #if USE_GRID_MESHVIEWER
+    static bool viewer_print_value;
+    static void drawBedMesh(int16_t selected=-1, uint8_t gridline_width=1, uint16_t padding_x=8, uint16_t padding_y_top=(40 + 53 - 7));
+    static void setMeshViewerStatus();
+  #endif
   #if ENABLED(AUTO_BED_LEVELING_UBL)
     static bool createPlaneFromMesh();
   #endif
@@ -67,10 +67,6 @@ public:
   static float getMaxValue();
   static float getMinValue();
   static bool meshValidate();
-  #if ENABLED(USE_GRID_MESHVIEWER)
-    static void drawBedMesh(int16_t selected=-1, uint8_t gridline_width=1, uint16_t padding_x=8, uint16_t padding_y_top=(40 + 53 - 7));
-    static void setMeshViewerStatus();
-  #endif
 };
 
 extern BedLevelTools bedLevelTools;
