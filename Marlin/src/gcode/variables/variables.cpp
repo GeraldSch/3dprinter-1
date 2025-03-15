@@ -59,42 +59,6 @@ void CNCVariables::append() {
   }
 }
 
-/**
- * M810_819: Set/execute a G-code macro.
- *
- * Usage:
- *   M810 <command>|...   Set Macro 0 to the given commands, separated by the pipe character
- *   M810                 Execute Macro 0
- */
-//void GcodeSuite::M810_819() {
-//  const uint8_t index = parser.codenum - 810;
-//  if (index >= GCODE_MACROS_SLOTS) return;
-//
-//  const size_t len = strlen(parser.string_arg);
-//
-//  if (len) {
-//    // Set a macro
-//    if (len > GCODE_MACROS_SLOT_SIZE)
-//      SERIAL_ERROR_MSG("Macro too long.");
-//    else {
-//      char c, *s = parser.string_arg, *d = gcode_macros[index];
-//      do {
-//        c = *s++;
-//        *d++ = c == '|' ? '\n' : c;
-//      } while (c);
-//    }
-//  }
-//  else {
-//    // Execute a macro
-//    char * const cmd = gcode_macros[index];
-//    if (strlen(cmd)) process_subcommands_now(cmd);
-//  }
-//}
-//
-//#endif // GCODE_MACROS
-
-//bool used_var_arg = false;
-
 //int8_t GcodeSuite::input_var() {
 //  #if (parser.seenval('L')) {
 //    const bool is_var = (*p == 'L'), has_val = is_var || valid_float(p + 1);
@@ -149,86 +113,24 @@ void CNCVariables::append() {
 //char gcode_variables[VARIABLE_SLOTS][VARIABLE_SLOT_SIZE +1] = {{ 0 }};
 
 /**
- * L100: Input Variable #100
+ * L100 - L115: Input Variable #100 - #115
  */
 //uint16_t GCodeParser::input_var();
 //void GcodeSuite::L100() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L101() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L102() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L103() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L104() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L105() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L106() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L107() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L108() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L109() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L110() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L111() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L112() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L113() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L114() { parser.input_var; };
-
-/**
- * L101: Input Variable #101
- */
 //void GcodeSuite::L115() { parser.input_var; };
-
-//char gcode_macros[GCODE_MACROS_SLOTS][GCODE_MACROS_SLOT_SIZE + 1] = {{ 0 }};
 
 #endif // GCODE_VARIABLES
