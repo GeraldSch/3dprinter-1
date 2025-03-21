@@ -28,7 +28,7 @@
 #include "../../../module/motion.h" // for active_extruder and current_position
 
 #if PIN_EXISTS(CHDK)
-  millis_t chdk_timeout; // = 0
+  TTimeout<uint16_t> chdk_timeout;
 #endif
 
 #if defined(PHOTO_POSITION) && PHOTO_DELAY_MS > 0
@@ -172,7 +172,7 @@ void GcodeSuite::M240() {
   #if PIN_EXISTS(CHDK)
 
     OUT_WRITE(CHDK_PIN, HIGH);
-    chdk_timeout = millis() + parser.intval('D', PHOTO_SWITCH_MS);
+    chdk_timeout.start(parser.intval('D', PHOTO_SWITCH_MS));
 
   #elif HAS_PHOTOGRAPH
 
