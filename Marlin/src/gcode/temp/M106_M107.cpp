@@ -79,7 +79,7 @@ void GcodeSuite::M106() {
     }
   #endif
 
-  const uint16_t dspeed = parser.seen_test('A') ? thermalManager.fan_speed[active_extruder] : 255;
+  const uint16_t dspeed = parser.seen_test('A') ? thermalManager.fan_speed[active_extruder] : 255U;
 
   uint16_t speed = dspeed;
 
@@ -94,7 +94,7 @@ void GcodeSuite::M106() {
   if (!got_preset && parser.seenval('S'))
     speed = parser.value_ushort();
 
-  speed = min(speed, (uint16_t) thermalManager.max_fan_speed);
+  TERN_(FOAMCUTTER_XYUV, speed = (speed * 255U) / 100U); // Get command in % of max heat
 
   #if ENABLED(EDITABLE_MAX_FAN_SPEED) || MAX_FAN_SPEED < 255
     // Set speed, with constraint < max_fan_speed
