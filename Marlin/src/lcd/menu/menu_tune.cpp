@@ -189,7 +189,9 @@ void menu_tune() {
       singlenozzle_item(7);
     #endif
 
-    EDIT_ITEM_FAST(percent, MSG_MAX_FAN_SPEED, &Temperature::max_fan_speed, 0, 255);
+    #if ENABLED(EDITABLE_MAX_FAN_SPEED)
+      EDIT_ITEM_FAST(percent, MSG_MAX_FAN_SPEED, &thermalManager.max_fan_speed, 0, 255);
+    #endif
   #endif // HAS_FAN
 
   //

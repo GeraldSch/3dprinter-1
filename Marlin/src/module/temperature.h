@@ -879,9 +879,17 @@ class Temperature {
 
     #if HAS_FAN
 
+      #ifndef MAX_FAN_SPEED
+        #define MAX_FAN_SPEED 255
+      #endif
+      #if ENABLED(EDITABLE_MAX_FAN_SPEED)
+        static uint8_t max_fan_speed;
+      #else
+        static constexpr uint8_t max_fan_speed = MAX_FAN_SPEED;
+      #endif
+
       static uint8_t fan_speed[FAN_COUNT];
       #define FANS_LOOP(I) for (uint8_t I = 0; I < FAN_COUNT; ++I)
-      static uint8_t max_fan_speed;
 
       static void set_fan_speed(const uint8_t fan, const uint16_t speed);
 
