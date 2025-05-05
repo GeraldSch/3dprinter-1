@@ -33,9 +33,21 @@
 #include <stddef.h>
 #include "../../../core/types.h"
 
-//#define TJC_DISPLAY         // Enable for TJC display
-//#define DACAI_DISPLAY       // Enable for DACAI display
-//#define TITLE_CENTERED      // Center Menu Title Text
+//#define TJC_DISPLAY           // Enable for TJC display
+//#define DACAI_DISPLAY         // Enable for DACAI display
+//#define TITLE_CENTERED        // Center Menu Title Text
+
+#if HAS_MESH
+  #define USE_GRID_MESHVIEWER 1
+#endif
+
+#if HAS_MESH
+  #define PROUI_MESH_EDIT       // Add a menu to edit mesh points
+  #if ENABLED(PROUI_MESH_EDIT)
+    #define Z_OFFSET_MIN  -3.0  // (mm)
+    #define Z_OFFSET_MAX   3.0  // (mm)
+  #endif
+#endif
 
 #if defined(__STM32F1__) || defined(STM32F1)
   #define DASH_REDRAW 1

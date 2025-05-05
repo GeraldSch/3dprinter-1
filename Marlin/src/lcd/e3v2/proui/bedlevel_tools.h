@@ -46,6 +46,10 @@
 
 class BedLevelTools {
 public:
+  #if USE_GRID_MESHVIEWER
+    static bool grid_meshview;
+    static bool viewer_print_value;
+  #endif
   static bool goto_mesh_value;
   static uint8_t mesh_x, mesh_y;
   static uint8_t tilt_grid;
@@ -67,6 +71,10 @@ public:
   static float getMaxValue();
   static float getMinValue();
   static bool meshValidate();
+  #if USE_GRID_MESHVIEWER
+    static void drawBedMesh(int16_t selected=-1, uint8_t gridline_width=1, uint16_t padding_x=8, uint16_t padding_y_top=(40 + 53 - 7));
+    static void setMeshViewerStatus();
+  #endif
 };
 
 extern BedLevelTools bedLevelTools;
