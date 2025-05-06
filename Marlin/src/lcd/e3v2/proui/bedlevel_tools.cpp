@@ -206,8 +206,6 @@ bool BedLevelTools::meshValidate() {
 
 #if USE_GRID_MESHVIEWER
 
-  constexpr uint8_t meshfont = TERN(TJC_DISPLAY, font8x16, font6x12);
-
   void BedLevelTools::drawBedMesh(int16_t selected/*=-1*/, uint8_t gridline_width/*=1*/, uint16_t padding_x/*=8*/, uint16_t padding_y_top/*=(40 + 53 - 7)*/) {
     drawing_mesh = true;
     const uint16_t total_width_px = DWIN_WIDTH - padding_x - padding_x,
@@ -246,10 +244,10 @@ bool BedLevelTools::meshValidate() {
       // Draw value text on
       if (!viewer_print_value) continue;
 
-      const uint8_t fs = DWINUI::fontWidth(meshfont);
+      const uint8_t fs = DWINUI::fontWidth(title.meshfont);
       const int8_t offset_y = cell_height_px / 2 - fs;
       if (isnan(z)) { // undefined
-        dwinDrawString(false, meshfont, COLOR_WHITE, COLOR_BG_BLUE, start_x_px + cell_width_px / 2 - 5, start_y_px + offset_y, F("X"));
+        dwinDrawString(false, title.meshfont, COLOR_WHITE, COLOR_BG_BLUE, start_x_px + cell_width_px / 2 - 5, start_y_px + offset_y, F("X"));
       }
       else {          // has value
         MString<12> msg;
@@ -260,8 +258,8 @@ bool BedLevelTools::meshValidate() {
           msg.set(p_float_t(abs(z), 2));
         const int8_t offset_x = cell_width_px / 2 - (fs / 2) * msg.length() - 2;
         if (is_wide)
-          dwinDrawString(false, meshfont, COLOR_WHITE, COLOR_BG_BLUE, start_x_px - 2 + offset_x, start_y_px + offset_y, F("."));
-        dwinDrawString(false, meshfont, COLOR_WHITE, COLOR_BG_BLUE, start_x_px + 1 + offset_x, start_y_px + offset_y, msg);
+          dwinDrawString(false, title.meshfont, COLOR_WHITE, COLOR_BG_BLUE, start_x_px - 2 + offset_x, start_y_px + offset_y, F("."));
+        dwinDrawString(false, title.meshfont, COLOR_WHITE, COLOR_BG_BLUE, start_x_px + 1 + offset_x, start_y_px + offset_y, msg);
       }
 
       safe_delay(10);
