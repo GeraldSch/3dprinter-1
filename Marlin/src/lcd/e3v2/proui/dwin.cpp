@@ -1284,7 +1284,7 @@ void hmiWaitForUser() {
         dwinUpdateLCD();
       case ID_NothingToDo:
         break;
-      default: hmiReturnScreen(); break;
+      default: ui.reset_status(true); hmiReturnScreen(); break;
     }
   }
 }
@@ -1295,7 +1295,7 @@ void hmiInit() {
       #define BOOTSCREEN_TIMEOUT 1100
     #endif
     DWINUI::drawBox(1, COLOR_BLACK, { 5, 220, DWIN_WIDTH - 5, DWINUI::fontHeight() });
-    DWINUI::drawCenteredString(COLOR_WHITE, 220, F("ProUI starting up "));
+    DWINUI::drawCenteredString(COLOR_WHITE, 220, F("ProUI starting up"));
     for (uint16_t t = 15; t < 257; t += 11) {
       DWINUI::drawIcon(ICON_Bar, 15, 260);
       dwinDrawRectangle(1, hmiData.colorBackground, t, 260, 257, 280);
@@ -2006,8 +2006,11 @@ void MarlinUI::update() {
 
 #if HAS_LCD_BRIGHTNESS
   void MarlinUI::_set_brightness() {
-    if (!backlight) wait_for_user = true;
     dwinLCDBrightness(backlight ? brightness : 0);
+    if (!backlight)
+      wait_for_user = true;
+    else if (checkkey != ID_PrintDone)
+      wait_for_user = false;
   }
 #endif
 
