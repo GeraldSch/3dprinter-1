@@ -87,6 +87,7 @@ public:
   // Command line state
   static char *command_ptr,               // The command, so it can be echoed
               *string_arg,                // string of command line
+              *var_arg,                   // string of variable arg
               command_letter;             // G, M, L, or T
 
   static uint16_t codenum;                // 123

@@ -43,7 +43,8 @@ bool GCodeParser::volumetric_enabled;
 
 char *GCodeParser::command_ptr,
      *GCodeParser::string_arg,
-     *GCodeParser::value_ptr;
+     *GCodeParser::value_ptr,
+     *GCodeParser::var_arg;
 char GCodeParser::command_letter;
 uint16_t GCodeParser::codenum;
 
