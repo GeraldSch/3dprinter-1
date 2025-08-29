@@ -208,21 +208,23 @@ typedef struct {
   uint16_t colorCoordinate;
 
   // Temperatures
-  int16_t pidCycles = DEF_PIDCYCLES;
-  #if ENABLED(PIDTEMP)
-    celsius_t hotendPIDT = DEF_HOTENDPIDT;
-  #endif
-  #if ENABLED(PIDTEMPBED)
-    celsius_t bedPIDT = DEF_BEDPIDT;
-  #endif
-  #if ENABLED(PIDTEMPCHAMBER)
-    celsius_t chamberPIDT = DEF_CHAMBERPIDT;
+  #if HAS_PID_HEATING
+    int16_t pidCycles = DEF_PIDCYCLES;
+    #if ENABLED(PIDTEMP)
+      celsius_t hotendPIDT = DEF_HOTENDPIDT;
+    #endif
+    #if ENABLED(PIDTEMPBED)
+      celsius_t bedPIDT = DEF_BEDPIDT;
+    #endif
+    #if ENABLED(PIDTEMPCHAMBER)
+      celsius_t chamberPIDT = DEF_CHAMBERPIDT;
+    #endif
   #endif
   #if ENABLED(PREVENT_COLD_EXTRUSION)
-    int16_t extMinT = EXTRUDE_MINTEMP;
+    celsius_t extMinT = EXTRUDE_MINTEMP;
   #endif
   #if ENABLED(PREHEAT_BEFORE_LEVELING)
-    int16_t bedLevT = LEVELING_BED_TEMP;
+    celsius_t bedLevT = LEVELING_BED_TEMP;
   #endif
 
   // Various Options
@@ -241,7 +243,7 @@ typedef struct {
     #define Z_POST_CLEARANCE hmiData.zAfterHoming
   #endif
   #if ALL(LED_CONTROL_MENU, HAS_COLOR_LEDS)
-    LEDColor ledColor = defColorLeds;
+    LED1Color_t ledColor = defColorLeds;
   #endif
   #if HAS_GCODE_PREVIEW
     bool enablePreview = true;
