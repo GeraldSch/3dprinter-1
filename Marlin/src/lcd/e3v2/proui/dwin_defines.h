@@ -33,9 +33,9 @@
 #include <stddef.h>
 #include "../../../core/types.h"
 
-//#define TJC_DISPLAY           // Enable for TJC display
-//#define DACAI_DISPLAY         // Enable for DACAI display
-//#define TITLE_CENTERED        // Center Menu Title Text
+//#define TJC_DISPLAY     // Enable for TJC display
+//#define DACAI_DISPLAY   // Enable for DACAI display
+//#define TITLE_CENTERED  // Center Menu Title Text
 
 #if HAS_MESH
   #define USE_GRID_MESHVIEWER 1
@@ -208,17 +208,17 @@ typedef struct {
   uint16_t colorCoordinate;
 
   // Temperatures
-  #if HAS_PID_HEATING
+  #if ANY(PIDTEMP, PIDTEMPBED, PIDTEMPCHAMBER)
     int16_t pidCycles = DEF_PIDCYCLES;
-    #if ENABLED(PIDTEMP)
-      celsius_t hotendPIDT = DEF_HOTENDPIDT;
-    #endif
-    #if ENABLED(PIDTEMPBED)
-      celsius_t bedPIDT = DEF_BEDPIDT;
-    #endif
-    #if ENABLED(PIDTEMPCHAMBER)
-      celsius_t chamberPIDT = DEF_CHAMBERPIDT;
-    #endif
+  #endif
+  #if ENABLED(PIDTEMP)
+    celsius_t hotendPIDT = DEF_HOTENDPIDT;
+  #endif
+  #if ENABLED(PIDTEMPBED)
+    celsius_t bedPIDT = DEF_BEDPIDT;
+  #endif
+  #if ENABLED(PIDTEMPCHAMBER)
+    celsius_t chamberPIDT = DEF_CHAMBERPIDT;
   #endif
   #if ENABLED(PREVENT_COLD_EXTRUSION)
     celsius_t extMinT = EXTRUDE_MINTEMP;
