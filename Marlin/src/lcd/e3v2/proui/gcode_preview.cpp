@@ -29,11 +29,7 @@
 
 #include "../../../inc/MarlinConfigPre.h"
 
-#if ENABLED(DWIN_LCD_PROUI)
-
-#include "dwin_defines.h"
-
-#if HAS_GCODE_PREVIEW
+#if ALL(DWIN_LCD_PROUI, HAS_GCODE_PREVIEW)
 
 #include "gcode_preview.h"
 
@@ -50,7 +46,6 @@
   #define THUMBHEIGHT 200
 #endif
 
-Preview preview;
 fileprop_t fileprop;
 
 void fileprop_t::setname(const char * const fn) {
@@ -93,6 +88,7 @@ bool Preview::hasPreview() {
   const char * const tbstart = PSTR("; thumbnail begin " STRINGIFY(THUMBWIDTH) "x" STRINGIFY(THUMBHEIGHT));
   const char *posptr = nullptr;
   uint32_t indx = 0;
+  uint32_t prev_indx = 0;
   float tmp = 0;
 
   fileprop.clear();
@@ -104,7 +100,7 @@ bool Preview::hasPreview() {
   uint8_t nbyte = 1;
   while (!fileprop.thumbstart && nbyte > 0 && indx < 4 * sizeof(buf)) {
     nbyte = card.read(buf, sizeof(buf) - 1);
-    if (nbyte > 0) {
+    if (nbyte >= 0) {
       buf[nbyte] = '\0';
       getValue(buf, PSTR(";TIME:"), fileprop.time);
       getValue(buf, PSTR(";Filament used:"), fileprop.filament);
@@ -122,13 +118,17 @@ bool Preview::hasPreview() {
       fileprop.height -= tmp;
       posptr = strstr_P(buf, tbstart);
       if (posptr != nullptr) {
-        fileprop.thumbstart = indx + (posptr - &buf[0]);
+        fileprop.thumbstart = indx + (posptr - buf);
       }
       else {
         indx += _MAX(10, nbyte - (signed)strlen_P(tbstart));
+        if (indx <= prev_indx) break;
+        prev_indx = indx;
         card.setIndex(indx);
       }
     }
+    else
+      break;
   }
 
   if (!fileprop.thumbstart) {
@@ -176,7 +176,7 @@ bool Preview::hasPreview() {
 void Preview::drawFromSD() {
   hasPreview();
 
-  MString<45> buf;
+  TString buf;
   dwinDrawRectangle(1, hmiData.colorBackground, 0, 0, DWIN_WIDTH, STATUS_Y - 1);
   if (fileprop.time) {
     buf.setf(F("Estimated time: %i:%02i"), (uint16_t)fileprop.time / 3600, ((uint16_t)fileprop.time % 3600) / 60);
@@ -194,7 +194,6 @@ void Preview::drawFromSD() {
     buf.set(F("Volume: "), p_float_t(fileprop.width, 1), 'x', p_float_t(fileprop.length, 1), 'x', p_float_t(fileprop.height, 1), F(" mm"));
     DWINUI::drawString(20, 70, &buf);
   }
-
   if (!fileprop.thumbsize) {
     const uint8_t xpos = ((DWIN_WIDTH)  / 2) - 55,  // 55 = iconW/2
                   ypos = ((DWIN_HEIGHT)  / 2) - 125;
@@ -223,5 +222,4 @@ void Preview::show() {
   dwinIconShow(xpos, ypos, 0x00);
 }
 
-#endif // HAS_GCODE_PREVIEW
-#endif // DWIN_LCD_PROUI
+#endif // DWIN_LCD_PROUI && HAS_GCODE_PREVIEW
