@@ -45,7 +45,7 @@
 
 #if ENABLED(SMOOTH_LIN_ADVANCE)
   #define SMOOTH_LIN_ADV_EXP_ORDER 5  // Closest to Gaussian smoothing between 3 and 7
-  #define SMOOTH_LIN_ADV_INTERVAL (STEPPER_TIMER_RATE / SMOOTH_LIN_ADV_HZ) // Hz
+  #define SMOOTH_LIN_ADV_INTERVAL (STEPPER_TIMER_RATE / (SMOOTH_LIN_ADV_HZ)) // Hz
 #endif
 
 #include "motion.h"
@@ -265,6 +265,10 @@ typedef struct PlannerBlock {
   #endif
 
   AxisBits direction_bits;                  // Direction bits set for this block, where 1 is negative motion
+
+  #if ENABLED(FT_MOTION)
+    xyze_pos_t dist_mm;                     // The distance traveled in mm along each axis
+  #endif
 
   // Advance extrusion
   #if ENABLED(LIN_ADVANCE)
