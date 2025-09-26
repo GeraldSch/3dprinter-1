@@ -182,9 +182,9 @@
   #define A23  23   // PF10 ADC3 IN8
 #endif
 
-#define TEMP_0_PIN                     A3  // PA3
-#define TEMP_1_PIN                     A10 // PC0
-#define TEMP_BED_PIN                   A23 // PF10
+#define TEMP_0_PIN                            A3  // PA3
+#define TEMP_1_PIN                           A10  // PC0
+#define TEMP_BED_PIN                         A23  // PF10
 
 //
 // Heaters / Fans
