@@ -628,7 +628,7 @@ typedef struct SettingsDataStruct {
   // Encoder Reverse
   //
   #if ENABLED(REVERSIBLE_ENCODER)
-    bool reverse_encoder;                               // ProUI
+    bool reverse_encoder;
   #endif
 
   //
