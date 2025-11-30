@@ -56,7 +56,7 @@ elif [[ $1 =~ ".*brew" ]]; then
   [[ $GCCV -ge 11 ]] || brew install gcc
   GCCV=$( find $HOMEBREW_PATH -name "cpp-*" | sort -r | head -1 | sed 's/.*cpp-//' )
 
-  brew install glm mesa sdl2 sdl2_net
+  brew install gcc glm mesa sdl2 sdl2_net
 
   cd $HOMEBREW_PATH
   ln -s "cpp-$GCCV" cpp
