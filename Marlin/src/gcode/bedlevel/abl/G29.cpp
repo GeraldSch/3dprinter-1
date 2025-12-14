@@ -57,7 +57,7 @@
 #endif
 
 #if ENABLED(DWIN_LCD_PROUI)
-  #include "../../../lcd/e3v2/proui/meshviewer.h"
+  #include "../../../lcd/dwin/proui/meshviewer.h"
 #endif
 
 #define DEBUG_OUT ENABLED(DEBUG_LEVELING_FEATURE)
