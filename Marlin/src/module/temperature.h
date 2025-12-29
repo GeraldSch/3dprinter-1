@@ -22,7 +22,7 @@
 #pragma once
 
 /**
- * temperature.h - temperature controller
+ * temperature.h - Temperature controller
  */
 
 #include "thermistor/thermistors.h"

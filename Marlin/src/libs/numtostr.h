@@ -59,7 +59,7 @@ const char* i16tostr3rj(const int16_t x);
 // Convert signed int to lj string with 123 format
 const char* i16tostr3left(const int16_t xx);
 
-// Convert signed int to rj string with _123, -123, _-12, or __-1 format
+// Convert signed int to rj string with 1234, _123, -123, _-12, or __-1 format
 const char* i16tostr4signrj(const int16_t x);
 
 // Convert unsigned float to string with 1.2 format

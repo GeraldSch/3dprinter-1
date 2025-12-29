@@ -21,7 +21,7 @@
  */
 
 /**
- * temperature.cpp - temperature control
+ * temperature.cpp - Temperature control
  */
 
 // Useful when debugging thermocouples

@@ -20,6 +20,10 @@
  *
  */
 
+/**
+ * config/M43.cpp - Debug Pins
+ */
+
 #include "../../inc/MarlinConfig.h"
 
 #if ENABLED(PINS_DEBUGGING)

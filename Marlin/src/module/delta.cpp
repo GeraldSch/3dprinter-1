@@ -21,7 +21,7 @@
  */
 
 /**
- * delta.cpp
+ * delta.cpp - Delta-specific functions
  */
 
 #include "../inc/MarlinConfig.h"
