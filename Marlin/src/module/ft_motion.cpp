@@ -75,6 +75,10 @@ xyze_pos_t   FTMotion::startPos,                    // (mm) Start position of bl
 xyze_float_t FTMotion::ratio;                       // (ratio) Axis move ratio of block
 float FTMotion::tau = 0.0f;                         // (s) Time since start of block
 bool FTMotion::fastForwardUntilMotion = false;      // Fast forward time if there is no motion
+#if ANY(APPLY_TIMING_HACK_ON_X, APPLY_TIMING_HACK_ON_Y, APPLY_TIMING_HACK_ON_Z, APPLY_TIMING_HACK_ON_E)
+  xyze_uint_t FTMotion::hold_frames;                // Briefly hold motion after direction changes to fix TMC2208 bug
+  AxisBits FTMotion::last_traj_dir;                 // Direction of the last trajectory point after shaping, smoothing, ...
+#endif
 
 // Trajectory generators
 TrapezoidalTrajectoryGenerator FTMotion::trapezoidalGenerator;
@@ -245,7 +249,11 @@ void FTMotion::reset() {
   TERN_(DISTINCT_E_FACTORS, block_extruder_axis = E_AXIS);
 
   moving_axis_flags.reset();
-
+  last_target_traj.reset();
+  #if ANY(APPLY_TIMING_HACK_ON_X, APPLY_TIMING_HACK_ON_Y, APPLY_TIMING_HACK_ON_Z, APPLY_TIMING_HACK_ON_E)
+    last_traj_dir.reset();
+    hold_frames.reset();
+  #endif
   if (did_suspend) stepper.wake_up();
 }
 
@@ -412,7 +420,7 @@ bool FTMotion::plan_next_block() {
     TERN_(FTM_HAS_LIN_ADVANCE, use_advance_lead = current_block->use_advance_lead);
 
     axis_move_dir = current_block->direction_bits;
-    #define _SET_MOVE_END(A) moving_axis_flags.A = moveDist.A ? true : false;
+    #define _SET_MOVE_END(A) moving_axis_flags.A = bool(moveDist.A);
 
     LOGICAL_AXIS_MAP(_SET_MOVE_END);
 
@@ -612,6 +620,31 @@ void FTMotion::fill_stepper_plan_buffer() {
       // It eliminates idle time when changing smoothing time or shapers and speeds up homing and bed leveling.
     }
     else {
+      #if ANY(APPLY_TIMING_HACK_ON_X, APPLY_TIMING_HACK_ON_Y, APPLY_TIMING_HACK_ON_Z, APPLY_TIMING_HACK_ON_E)
+        // When a flip is detected (and the axis is in stealthChop or is standalone),
+        // hold that axis' trajectory coordinate constant for at least 750µs.
+
+        #define DIR_FLIP_HOLD_S 0.000'750f
+        static constexpr uint32_t DIR_FLIP_HOLD_FRAMES = DIR_FLIP_HOLD_S / FTM_TS + 1;
+
+        #define START_HOLD_IF_DIR_FLIP(A)                                 \
+          if (ENABLED(APPLY_TIMING_HACK_ON_##A)) {                        \
+            const bool direction = traj_coords.A > last_target_traj.A;    \
+            const bool moved = traj_coords.A != last_target_traj.A;       \
+            const bool flipped = moved && (direction != last_traj_dir.A); \
+            const bool hold = !moved || (flipped && hold_frames.A > 0);   \
+            if (hold) {                                                   \
+              if (hold_frames.A) hold_frames.A--;                         \
+              traj_coords.A = last_target_traj.A;                         \
+            } else {                                                      \
+              last_traj_dir.A = direction;                                \
+              hold_frames.A = DIR_FLIP_HOLD_FRAMES;                       \
+            }                                                             \
+          }
+        LOGICAL_AXIS_MAP(START_HOLD_IF_DIR_FLIP);
+
+        #undef START_HOLD_IF_DIR_FLIP
+      #endif
       fastForwardUntilMotion = false;
       // Calculate and store stepper plan in buffer
       stepping_enqueue(traj_coords);
