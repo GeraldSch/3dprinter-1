@@ -23,6 +23,10 @@
 #include "../gcode.h"
 #include "../../module/temperature.h"
 
+#if ENABLED(SPEED_DIAL_FEATURE)
+  #include "../../feature/speed_dial.h"
+#endif
+
 /**
  * M105: Read hot end and bed temperature
  */
@@ -41,7 +45,12 @@ void GcodeSuite::M105() {
 
   #else
 
+  #if ENABLED(SPEED_DIAL_FEATURE)
+    SERIAL_ECHOPGM(" T:", speedDial.current());
+    SERIAL_ECHOLNPGM(" S@:", speedDial.raw());
+  #else
     SERIAL_ECHOLNPGM(" T:0"); // Some hosts send M105 to test the serial connection
+  #endif
 
   #endif
 }
